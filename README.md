@@ -28,11 +28,11 @@ Documentação prática desenvolvida para o desafio da **DIO**, realizada em amb
 
 No primeiro cenário, avaliei a autenticação do serviço FTP no Metasploitable 2 (`192.168.56.101`) usando listas curtas de usuários e senhas locais. A saída do Medusa v2.3 registrou a credencial padrão `msfadmin:msfadmin`.
 
-![Execução no serviço FTP](images/01-medusa-ftp.jpg)
+![Execução no serviço FTP](/01-medusa-ftp.jpg)
 
 Em seguida, fiz a validação manual pelo cliente `ftp` para confirmar que o acesso funcionava e que o servidor respondia com `230 Login successful.` usando o banner `vsFTPd 2.3.4`.
 
-![Validação manual no FTP](images/02-ftp-validacao.png)
+![Validação manual no FTP](/02-ftp-validacao.png)
 
 **Observação:** o FTP transmite credenciais em texto claro e, nessa configuração padrão, não aplica bloqueio ou atraso após tentativas malsucedidas.
 
@@ -42,11 +42,11 @@ Em seguida, fiz a validação manual pelo cliente `ftp` para confirmar que o ace
 
 Na etapa da aplicação web (`http://192.168.56.101/dvwa/login.php`), usei o DevTools do navegador (aba **Network → Doc → login.php → Payload**) para inspecionar quais campos o formulário envia na requisição de login (`username`, `password` e `Login`).
 
-![Inspeção do Payload no DVWA](images/03-dvwa-payload.jpg)
+![Inspeção do Payload no DVWA](/03-dvwa-payload.jpg)
 
 Durante o teste automatizado, ocorreu um ponto importante de aprendizado: os avisos `WARNING: Invalid method` indicaram que os parâmetros e o módulo informados não correspondiam ao formato esperado pelo módulo `http`. Como consequência, a ferramenta marcou todas as tentativas como `[SUCCESS]` — um **falso positivo clássico**.
 
-![Registro de falso positivo no módulo HTTP](images/04-medusa-http-falso-positivo.jpg)
+![Registro de falso positivo no módulo HTTP](/04-medusa-http-falso-positivo.jpg)
 
 **Lição aprendida:** nunca confiar apenas na palavra `[SUCCESS]` na saída de uma ferramenta de auditoria. Sempre analisar avisos (`WARNING`), entender o módulo adequado (no caso do Medusa, formulários HTML exigem o módulo `web-form` com sinal de negação bem definido) e validar o acesso manualmente.
 
@@ -56,7 +56,7 @@ Durante o teste automatizado, ocorreu um ponto importante de aprendizado: os avi
 
 No cenário de SMB, utilizei o `smbclient -L //192.168.56.101 -U msfadmin` para listar os compartilhamentos disponíveis no servidor (`METASPLOITABLE`, grupo `WORKGROUP`).
 
-![Listagem de compartilhamentos com smbclient](images/05-smbclient-listagem.png)
+![Listagem de compartilhamentos com smbclient](/05-smbclient-listagem.png)
 
 Entre os recursos exibidos aparecem `print$`, `tmp`, `opt`, `IPC$`, `ADMIN$` e o diretório `msfadmin` (`Home Directories`). Também chama atenção a mensagem `Reconnecting with SMB1 for workgroup listing.`, evidenciando o uso de um protocolo antigo e inseguro no ambiente vulnerável.
 
@@ -70,7 +70,7 @@ Entre os recursos exibidos aparecem `print$`, `tmp`, `opt`, `IPC$`, `ADMIN$` e o
 | **Web / DVWA (porta 80)** | Ausência de *rate limiting*, HTTP sem TLS e falta de MFA | Usar HTTPS (`POST`), *rate limiting*, proteção CSRF, hash forte (Argon2/bcrypt), MFA e mensagens de erro genéricas |
 | **SMB (portas 139/445)** | Suporte a SMBv1, compartilhamentos expostos e reutilização de senha | Desabilitar SMBv1 e sessões anônimas, exigir SMBv3, aplicar bloqueio de conta e monitorar logs de falha |
 
-Mais detalhes de hardening estão disponíveis em [`docs/mitigacoes.md`](docs/mitigacoes.md).
+Mais detalhes de hardening estão disponíveis em [`docs/mitigacoes.md`](/mitigacoes.md).
 
 ---
 
